@@ -758,6 +758,14 @@ select.inp{background-color:var(--surface)}
 .tbl th[aria-sort="ascending"] .sa,.tbl th[aria-sort="descending"] .sa{color:var(--brass);opacity:1}
 @media (max-width:860px){.kpi .ksp{display:none}.kpi.hasp .s{padding-left:0}.tsbox{flex:1 1 100%}}
 .tbl td.nm{display:table-cell;vertical-align:middle}
+
+.pcgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.pcacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pcacts .btn,.pcrow .btn{min-height:44px}
+.pcrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pcrow .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcrow button.n{background:none;border:0;color:inherit;font:inherit;text-align:start;min-height:44px}
+.pcrow small{color:var(--muted)}
 </style>
 </head>
 <body class="view-dash locked">
@@ -841,6 +849,7 @@ robot:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13v1M
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
 lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
 radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1.3"/>',
 home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
 card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
@@ -1012,7 +1021,7 @@ function renderSide(){
    ${navb('dash','home','בית',inb,true)}
    <div class="sidehead">עבודה</div>${navb('tasks','tasks','משימות',open||'')}${navb('activity','pulse','פעילות')}
    <div class="sidehead">עסק</div>${navb('control','radar','מרכז שליטה',S.systems.filter(ccOn).length||'')}${navb('library','books','ספריית מערכות',S.templates.length||'')}${navb('agents','robot','סוכנים',S.agentRun&&S.agentRun.phase==='run'?'…':'')}
-   <div class="sidehead">כלים</div>${navb('search','code','חיפוש בקוד')}${navb('settings','gear','הגדרות')}
+   <div class="sidehead">כלים</div>${navb('pcs','monitor','המחשבים שלי')}${navb('search','code','חיפוש בקוד')}${navb('settings','gear','הגדרות')}
    <div class="sidehead">המערכות שלי</div>
    ${S.systems.length>7?`<input class="search lbl" id="sideSearch" placeholder="סינון מערכות" value="${esc(S.q)}" aria-label="סינון מערכות">`:''}
    ${sideList(list)}
@@ -1037,8 +1046,8 @@ function renderBar(){
     <div class="seg" role="tablist">${[['overview','סקירה'],['use','שימוש'],['work','סדנה'],...(s.assetId?[['code','קוד']]:[])].map(([k,l])=>`<button role="tab" aria-selected="${S.mode===k}" class="${S.mode===k?'on':''}" data-mode="${k}">${l}</button>`).join('')}</div>
     <div class="seg wstabs">${[['chat',S.mode==='code'?'קוד':'צ׳אט'],['preview','תצוגה']].map(([k,l])=>`<button class="${S.wsTab===k?'on':''}" data-wstab="${k}">${l}</button>`).join('')}</div>`;
   }else{
-    const T={dash:[`${greet()}, אילן`,dashSub()],systems:['כל המערכות',S.systems.length===1?'מערכת אחת במכלול':`${S.systems.length} מערכות במכלול`],tasks:['משימות','כל המשימות מכל המערכות, במקום אחד'],activity:['פעילות','מה השתנה ומתי, בכל המערכות'],search:['חיפוש בקוד','חיפוש אחד בכל הקוד של כל המערכות'],library:['ספריית מערכות','מערכות מוכנות לענף, שכל משרד מתאים לעצמו'],agents:['סוכנים','עובדים בשבילך, רק אחרי שאתה מאשר'],control:['מרכז שליטה','לקוחות, משתמשים, נעילות וגיבויים של כל המערכות בענן'],settings:['הגדרות','חיבור ל-Claude, נתונים וגיבוי']}[S.view]||['',''];
-    const G={tasks:'עבודה',activity:'עבודה',control:'עסק',library:'עסק',agents:'עסק',search:'כלים',settings:'כלים',systems:'מערכות'}[S.view];
+    const T={dash:[`${greet()}, אילן`,dashSub()],systems:['כל המערכות',S.systems.length===1?'מערכת אחת במכלול':`${S.systems.length} מערכות במכלול`],tasks:['משימות','כל המשימות מכל המערכות, במקום אחד'],activity:['פעילות','מה השתנה ומתי, בכל המערכות'],search:['חיפוש בקוד','חיפוש אחד בכל הקוד של כל המערכות'],library:['ספריית מערכות','מערכות מוכנות לענף, שכל משרד מתאים לעצמו'],agents:['סוכנים','עובדים בשבילך, רק אחרי שאתה מאשר'],control:['מרכז שליטה','לקוחות, משתמשים, נעילות וגיבויים של כל המערכות בענן'],settings:['הגדרות','חיבור ל-Claude, נתונים וגיבוי'],pcs:['המחשבים שלי','מצב, קבצים ושליטה מרחוק']}[S.view]||['',''];
+    const G={tasks:'עבודה',activity:'עבודה',control:'עסק',library:'עסק',agents:'עסק',pcs:'כלים',search:'כלים',settings:'כלים',systems:'מערכות'}[S.view];
     html=`<div class="ttl">${mb}<div style="min-width:0">${G?`<div class="crumb hide-m"><span>${G}</span><span aria-hidden="true">‹</span><b>${esc(T[0])}</b></div>`:''}<h2>${esc(T[0])}</h2><p class="sub">${esc(T[1])}</p></div></div>${right}`;
   }
   $('#bar').innerHTML=html;
@@ -1047,7 +1056,7 @@ function dashSub(){if(!S.ready)return 'טוען…';const n=S.systems.length;if(
 function renderBanner(){let h='';if(S.multiTab)h+=`<div class="banner">${ic('alert',15)}<span>מכלול פתוח גם בלשונית אחרת. כדי לא לדרוס שינויים, כדאי לעבוד בלשונית אחת ולסגור את השאר.</span></div>`;if(S.ready&&S.mem)h+='<div class="banner">הדפדפן הזה לא מאפשר אחסון מקומי (אולי מצב גלישה פרטית), אז מה שתעלה יישמר רק עד שתסגור את הדף.</div>';if(S.bkNeedsPerm)h+=`<div class="banner">${ic('dl',15)}<span>צריך לאשר מחדש גישה לתיקיית הגיבוי.</span><button class="btn sm" id="bkPerm">אשר גישה</button></div>`;else if(S.ready&&!S.mem&&S.systems.length&&!ls.get('mk-bk-name')){const last=Math.max(+(ls.get('mk-bk-manual')||0),+(ls.get('mk-bk-last')||0));const days=last?Math.floor((Date.now()-last)/DAY):null;if(days===null||days>=7)h+=`<div class="banner">${ic('alert',15)}<span>${days===null?'עוד לא נעשה גיבוי למערכות שלך.':'הגיבוי האחרון נעשה לפני '+days+' ימים.'}</span><button class="btn sm" data-view="settings">הגדר גיבוי אוטומטי</button></div>`}$('#banner').innerHTML=h}
 function renderTabbar(){
   const v=S.view==='sys'?'systems':S.view;
-  $('#tabbar').innerHTML=[['dash','home','בית'],['tasks','tasks','משימות'],['control','radar','עסק'],['systems','layers','מערכות'],['settings','gear','עוד']].map(([k,i,l])=>`<button class="${v===k?'on':''}" data-view="${k}" aria-label="${l}">${ic(i,21)}${l}</button>`).join('');
+  $('#tabbar').innerHTML=[['dash','home','בית'],['tasks','tasks','משימות'],['control','radar','עסק'],['pcs','monitor','מחשבים'],['systems','layers','מערכות'],['settings','gear','עוד']].map(([k,i,l])=>`<button class="${v===k?'on':''}" data-view="${k}" aria-label="${l}">${ic(i,21)}${l}</button>`).join('');
 }
 function renderPanel(){
   const s=sel();let h='';
@@ -1061,6 +1070,7 @@ function renderPanel(){
   else if(S.view==='library')h=libraryHTML();
   else if(S.view==='agents')h=agentsHTML();
   else if(S.view==='control')h=controlHTML();
+  else if(S.view==='pcs')h=pcsHTML();
   else if(S.view==='settings')h=settingsHTML();
   $('#panel').innerHTML=h;
   if(s&&S.mode==='overview'&&$('#ghRepo'))fillGhRepos(s);
@@ -1452,7 +1462,7 @@ function palItems(){
     it.push({ic:'layers',t:s.name,sub:(s.group?s.group+', ':'')+'סקירה',run:()=>openSys(s.id,'overview')});
     if(q){if(s.assetId||s.url)it.push({ic:'eye',t:`${s.name}, שימוש`,sub:'מערכת',run:()=>openSys(s.id,'use')});if(s.assetId)it.push({ic:'spark',t:`${s.name}, עבודה עם Claude`,sub:'סדנה',run:()=>openSys(s.id,'work')});if(s.assetId&&S.sample)it.push({ic:'shield',t:`${s.name}, בדיקת בריאות`,sub:'פעולה',run:()=>{openSys(s.id,'overview');healthCheck(byId(s.id))}})}
   }
-  [['dash','grid','לוח בקרה'],['control','radar','מרכז שליטה'],['agents','robot','סוכנים'],['library','books','ספריית מערכות'],['tasks','tasks','משימות'],['activity','pulse','פעילות'],['systems','layers','כל המערכות'],['search','code','חיפוש בקוד'],['settings','gear','הגדרות']].forEach(([v,i,l])=>it.push({ic:i,t:l,sub:'מסך',run:()=>setView(v)}));
+  [['dash','grid','לוח בקרה'],['control','radar','מרכז שליטה'],['agents','robot','סוכנים'],['library','books','ספריית מערכות'],['tasks','tasks','משימות'],['activity','pulse','פעילות'],['systems','layers','כל המערכות'],['pcs','monitor','המחשבים שלי'],['search','code','חיפוש בקוד'],['settings','gear','הגדרות']].forEach(([v,i,l])=>it.push({ic:i,t:l,sub:'מסך',run:()=>setView(v)}));
   it.push({ic:'plus',t:'הוסף מערכת',sub:'פעולה',run:openAdd});
   if(getAuth())it.push({ic:'shield',t:'נעל עכשיו',sub:'פעולה',run:lockNow});
   it.push({ic:'wand',t:'בנה מערכת חדשה עם Claude',sub:'פעולה',run:openBuild});
@@ -1815,6 +1825,7 @@ async function afterUnlock(){
   if(enc&&CRYPTO.dek)S.apiKey=await decSmall(enc);else if(plain){S.apiKey=plain;if(CRYPTO.dek)await setApiKey(plain)}}catch(e){S.apiKey=''}
   if(!S.mem){try{S.templates=((await IDB.all('templates'))||[]).filter(x=>x&&x.id)}catch(e){S.templates=[]}}
   await loadAgents();
+  await pcLoad();
   if(!S.mem){try{const list=await IDB.all('systems');S.systems=(list||[]).filter(x=>x&&x.id).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}catch(e){S.systems=[];toast('לא הצלחתי לקרוא את הנתונים.')}}
   S.ready=true;if(S.view==='sys'&&!S.systems.some(x=>x.id===S.selId))S.view='dash';
   render();startIdle();try{if(bc)bc.postMessage('hello')}catch(e){}
@@ -3356,6 +3367,69 @@ async function boot(){
   if(!(window.crypto&&crypto.subtle)){await afterUnlock();return}
   const a=getAuth();if(a)showLock(a);else showSetup();
 }
+
+/* ===== my computers ===== */
+S.pcs=[];S.pcSt={};S.pcBrowse=null;
+async function pcLoad(){S.pcs=[];try{const j=ls.get('mk-pcs-enc');if(j&&CRYPTO.dek)S.pcs=JSON.parse(await decSmall(j))}catch(e){}}
+async function pcSave(){if(!CRYPTO.dek)return toast('צריך סיסמה למכלול כדי לשמור מחשב');ls.set('mk-pcs-enc',S.pcs.length?await encSmall(JSON.stringify(S.pcs)):'')}
+const pcById=id=>S.pcs.find(c=>c.id===id);
+async function pcFetch(c,path,opt={},ms=8000){const ctl=new AbortController();const t=ms?setTimeout(()=>ctl.abort(),ms):0;
+  try{const r=await fetch(c.url+path,Object.assign({signal:ctl.signal},opt,{headers:{Authorization:'Bearer '+c.key}}));
+    if(!r.ok)throw new Error(r.status===401?'המפתח שגוי':r.status===403?'אין גישה לתיקייה':'הפעולה נכשלה');return r}
+  catch(e){if(e.name==='AbortError'||e.name==='TypeError')throw new Error('המחשב לא עונה. בדוק שהוא דלוק ו-Tailscale פעיל');throw e}
+  finally{clearTimeout(t)}}
+const pcRedraw=()=>{if(S.view==='pcs'){renderPanel()}};
+async function pcStatus(c){S.pcSt[c.id]={loading:1,at:Date.now()};try{S.pcSt[c.id]={data:await (await pcFetch(c,'/api/status')).json(),at:Date.now()}}catch(e){S.pcSt[c.id]={err:e.message,at:Date.now()}}pcRedraw()}
+const pcSize=n=>n>=1073741824?'⁦'+(n/1073741824).toFixed(1)+' GB⁩':kb(n);
+function pcCard(c){const st=S.pcSt[c.id];if(!st||(!st.loading&&Date.now()-st.at>30000))setTimeout(()=>pcStatus(c),0);
+  const d=st&&st.data;const badge=d?'<span class="badge b-ok">מחובר</span>':st&&st.err?'<span class="badge b-bad">לא זמין</span>':'<span class="badge b-muted">בודק…</span>';
+  const btn=(a,l,cls='')=>`<button class="btn ${cls}" data-pc="${a}" data-id="${c.id}">${l}</button>`;
+  return `<div class="box"><h3>${ic('monitor',19)}${esc(c.name)}<span class="aside">${badge}</span></h3>
+   ${d?`<p>פנוי בדיסק: ${pcSize(d.diskFree)} מתוך ${pcSize(d.diskTotal)}${d.memory!=null?`<br>זיכרון בשימוש: ${+d.memory}%`:''}${d.battery?`<br>סוללה: ${+d.battery.percent}%${d.battery.charging?' (בטעינה)':''}`:''}</p>`:st&&st.err?`<p class="empty">${esc(st.err)}</p>`:''}
+   <div class="pcacts">${c.rd?btn('rd','שליטה מלאה','primary'):''}${btn('files','קבצים')}${btn('refresh','רענן')}</div>
+   <div class="pcacts">${btn('lock','נעל')}${btn('restart','הפעל מחדש')}${btn('shutdown','כבה','danger')}${btn('cancel','בטל כיבוי')}</div>
+   <div class="pcacts">${btn('edit','ערוך')}</div></div>`}
+function pcsHTML(){const b=S.pcBrowse;if(b&&pcById(b.id))return pcFilesHTML(b);
+  return `<div class="pcgrid">${S.pcs.map(pcCard).join('')}<div class="box"><h3>הוספת מחשב</h3><p class="empty">מתקינים במחשב את התוכנה הקטנה, ומדביקים כאן את הכתובת והמפתח שהיא מציגה.</p><div class="pcacts"><button class="btn primary" data-pc="add">${ic('plus',18)}הוסף מחשב</button></div></div></div>`}
+function pcFilesHTML(b){const c=pcById(b.id);
+  const rows=(b.items||[]).map((f,i)=>f.dir?`<div class="pcrow"><button class="n" data-pc="cd" data-i="${i}">📁 ${esc(f.name)}</button></div>`:`<div class="pcrow"><span class="n"><bdi>${esc(f.name)}</bdi><br><small>${pcSize(f.size)} · ${fmtDate(f.mtime*1000)}</small></span><button class="btn sm" data-pc="get" data-i="${i}">הורד</button></div>`).join('');
+  return `<div class="box"><h3>${esc(c.name)}<span class="aside"><bdi>${esc(b.path||'תיקיות')}</bdi></span></h3>
+   <div class="pcacts"><button class="btn" data-pc="up">${b.path?'חזרה':'למחשבים'}</button>${b.path?'<label class="btn primary">העלה לכאן<input type="file" id="pcUp" multiple hidden></label>':''}</div>
+   ${b.err?`<p class="empty">${esc(b.err)}</p>`:b.items?rows||'<p class="empty">התיקייה ריקה</p>':'<p class="empty">טוען…</p>'}
+   ${b.total>500?'<p class="empty">מוצגים 500 הפריטים הראשונים</p>':''}</div>`}
+async function pcOpen(id,path){const b=S.pcBrowse={id,path,items:null};pcRedraw();
+  try{const j=await (await pcFetch(pcById(id),'/api/list?p='+encodeURIComponent(path),{},20000)).json();b.items=j.items;b.total=j.total}catch(e){b.err=e.message}
+  if(S.pcBrowse===b)pcRedraw()}
+async function pcGet(c,path,f){if(f.size>300*1048576)return toast('קובץ גדול מדי להורדה מכאן. השתמש ב-RustDesk');
+  toast('מוריד את הקובץ…');const blob=await (await pcFetch(c,'/api/file?p='+encodeURIComponent(path),{},0)).blob();
+  const file=new File([blob],f.name,{type:blob.type});
+  $('#layer').innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-modal="true"><h3><bdi>${esc(f.name)}</bdi></h3><p class="empty">הקובץ ירד ומוכן לשמירה.</p><div class="pcacts"><button class="btn primary" id="pcSaveF">שמור או שתף</button><button class="btn" id="pcClose">סגור</button></div></div></div>`;
+  $('#pcClose').onclick=()=>$('#layer').innerHTML='';
+  $('#pcSaveF').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}$('#layer').innerHTML=''}catch(e){if(e.name!=='AbortError')toast('השמירה נכשלה')}}}
+function pcForm(c){const v=c||{name:'',url:'',key:'',rd:''};
+  const f=(id,l,val,type='text',dir='ltr')=>`<div class="field"><label for="${id}">${l}</label><input class="inp" id="${id}" type="${type}" dir="${dir}" autocapitalize="off" autocomplete="off" value="${esc(val)}"></div>`;
+  $('#layer').innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-modal="true"><h3>${c?'עריכת מחשב':'מחשב חדש'}</h3>
+   ${f('pcN','שם',v.name,'text','rtl')}${f('pcU','כתובת (https://….ts.net)',v.url)}${f('pcK','מפתח',v.key,'password')}${f('pcR','מספר RustDesk (לא חובה)',v.rd)}
+   <p class="empty" id="pcErr"></p><div class="pcacts"><button class="btn primary" id="pcOk">שמור</button><button class="btn" id="pcNo">ביטול</button>${c?'<button class="btn danger" id="pcDel">מחק</button>':''}</div></div></div>`;
+  const close=()=>$('#layer').innerHTML='';$('#pcNo').onclick=close;
+  if(c)$('#pcDel').onclick=async()=>{S.pcs=S.pcs.filter(x=>x.id!==c.id);await pcSave();close();pcRedraw()};
+  $('#pcOk').onclick=async()=>{const name=$('#pcN').value.trim(),key=$('#pcK').value.trim(),rd=$('#pcR').value.replace(/\D/g,'');let u;
+    try{u=new URL($('#pcU').value.trim())}catch(e){}
+    if(!name||!key||!u||u.protocol!=='https:'||!u.hostname.endsWith('.ts.net'))return $('#pcErr').textContent='צריך שם, מפתח וכתובת שמתחילה ב-https ומסתיימת ב-ts.net';
+    const n={id:c?c.id:uid(),name,url:u.origin,key,rd};const i=S.pcs.findIndex(x=>x.id===n.id);if(i<0)S.pcs.push(n);else S.pcs[i]=n;delete S.pcSt[n.id];await pcSave();close();pcRedraw()}}
+const PC_ASK={restart:['להפעיל מחדש?','המחשב יופעל מחדש בעוד 30 שניות. עבודה שלא נשמרה עלולה ללכת לאיבוד, והתוכנה תחזור רק אחרי כניסה ל-Windows.','הפעל מחדש'],shutdown:['לכבות את המחשב?','המחשב יכבה בעוד 30 שניות. לא תוכל להדליק אותו מכאן.','כבה']};
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-pc]');if(!t)return;const a=t.dataset.pc,b=S.pcBrowse,c=pcById(t.dataset.id||(b&&b.id));
+  try{
+    if(a==='add')pcForm();else if(a==='edit')pcForm(c);else if(a==='refresh')pcStatus(c);
+    else if(a==='files')pcOpen(c.id,'');
+    else if(a==='up'){if(!b.path){S.pcBrowse=null;pcRedraw()}else pcOpen(b.id,b.path.split('/').slice(0,-1).join('/'))}
+    else if(a==='cd'||a==='get'){const f=b.items[+t.dataset.i],path=b.path?b.path+'/'+f.name:f.name;if(a==='cd')pcOpen(b.id,path);else await pcGet(c,path,f)}
+    else if(a==='rd'){try{await navigator.clipboard.writeText(c.rd)}catch(e){}toast('המספר הועתק. פותח את RustDesk…');location.href='rustdesk://connection/new/'+c.rd}
+    else{const q=PC_ASK[a];if(q&&!await ask(q[0],q[1],q[2],true))return;await pcFetch(c,'/api/power?action='+a,{method:'POST'});toast({lock:'המחשב ננעל',restart:'יופעל מחדש בעוד 30 שניות',shutdown:'יכבה בעוד 30 שניות',cancel:'הכיבוי בוטל'}[a])}
+  }catch(err){toast(err.message)}});
+document.addEventListener('change',async e=>{if(e.target.id!=='pcUp')return;const b=S.pcBrowse,c=pcById(b.id),files=[...e.target.files];e.target.value='';let ok=0;
+  for(const f of files){toast('מעלה: '+f.name);try{await pcFetch(c,'/api/file?p='+encodeURIComponent(b.path)+'&name='+encodeURIComponent(f.name),{method:'PUT',body:f},0);ok++}catch(err){toast(err.message)}}
+  if(ok)toast(ok===1?'הקובץ עלה':ok+' קבצים עלו');if(S.pcBrowse===b)pcOpen(b.id,b.path)});
 boot().catch(e=>bootError(e&&e.message||e));
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
