@@ -3442,9 +3442,9 @@ function pcScreen(c){
   const toggleHeb=()=>{st.heb=!st.heb;setLg();showPill();toast(st.heb?'הקלדה בעברית':'הקלדה באנגלית')};
   const shareFile=async(blob,name)=>{const f=new File([blob],name,{type:blob.type});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}catch(e){if(e.name!=='AbortError')toast('השמירה נכשלה')}};
   const clamp01=v=>Math.min(1,Math.max(0,v));
-  const status=(m,ok)=>{st.msg=m;st.ok=ok;const f=st.frames.filter(t=>Date.now()-t<2000).length/2;$r('#scSt').textContent=m+(ok?` · ${f.toFixed(f<10?1:0)}fps · ${st.rtt}ms`:'')+(st.arm==='right'?' · ימני':st.arm==='dbl'?' · כפול':'');$r('#scDot').className='scdot '+(ok?'ok':'bad');if(!ok)showPill()};
+  const status=(m,ok)=>{st.msg=m;st.ok=ok;const f=st.frames.filter(t=>Date.now()-t<2000).length/2;$r('#scSt').textContent=m+(ok?` · ${f.toFixed(f<10?1:0)}fps · ${st.rtt}ms${st.pcT!=null?' (מחשב '+st.pcT+')':''} · תמונה ${st.scrT||0}ms${st.capT!=null?' (מחשב '+st.capT+')':''}`:'')+(st.arm==='right'?' · ימני':st.arm==='dbl'?' · כפול':'');$r('#scDot').className='scdot '+(ok?'ok':'bad');if(!ok)showPill()};
   let chain=Promise.resolve();
-  const send=p=>{st.act=Date.now();chain=chain.then(async()=>{const t0=Date.now();await pcFetch(c,'/api/input?'+new URLSearchParams(p),{method:'POST'},6000);st.rtt=Date.now()-t0}).catch(e=>status(e.message,0))};
+  const send=p=>{st.act=Date.now();chain=chain.then(async()=>{const t0=Date.now();const rr=await pcFetch(c,'/api/input?'+new URLSearchParams(p),{method:'POST'},6000);st.rtt=Date.now()-t0;st.pcT=rr.headers.get('X-T')}).catch(e=>status(e.message,0))};
   const flushText=()=>{st.tt=0;const s=st.tb;st.tb='';if(s)send({t:'text',s})};
   const typed=s=>{st.tb+=s;if(!st.tt)st.tt=setTimeout(flushText,30)};
   const key=k=>{clearTimeout(st.tt);flushText();send({t:'key',k})};
@@ -3469,7 +3469,7 @@ function pcScreen(c){
       const t0=Date.now();let same=false;
       try{
         const w=st.s>1.4?1920:st.cv?Math.max(1280,QS[st.q]):QS[st.q];
-        const r=await pcFetch(c,'/api/screen?w='+w+'&h='+st.hash,{},12000);
+        const tq=Date.now();const r=await pcFetch(c,'/api/screen?w='+w+'&h='+st.hash,{},12000);st.capT=r.headers.get('X-T');st.scrT=Date.now()-tq;
         if(!st.alive)break;
         const cu=(r.headers.get('X-Cur')||'').split(',').map(Number);if(cu.length===2&&!cu.some(isNaN)&&!st.g&&!st.joyOn&&Date.now()-st.curAt>1500&&!st.hw){st.cur={x:cu[0],y:cu[1]};updateCur()}
         if(r.status===204)same=true;else{const b=await r.blob();if(!st.alive)break;const u=URL.createObjectURL(b);img.src=u;if(st.url)URL.revokeObjectURL(st.url);st.url=u;st.hash=r.headers.get('X-Hash')||'';st.frames.push(Date.now());if(st.frames.length>60)st.frames.shift();requestAnimationFrame(updateCur)}
