@@ -3471,7 +3471,7 @@ function pcScreen(c){
         const w=st.s>1.4?1920:st.cv?Math.max(1280,QS[st.q]):QS[st.q];
         const tq=Date.now();const r=await pcFetch(c,'/api/screen?w='+w+'&h='+st.hash,{},12000);st.capT=r.headers.get('X-T');st.scrT=Date.now()-tq;
         if(!st.alive)break;
-        const cu=(r.headers.get('X-Cur')||'').split(',').map(Number);if(cu.length===2&&!cu.some(isNaN)&&!st.g&&!st.joyOn&&Date.now()-st.curAt>1500&&!st.hw){st.cur={x:cu[0],y:cu[1]};updateCur()}
+        const cu=(r.headers.get('X-Cur')||'').split(',').map(Number);if(cu.length===2&&!cu.some(isNaN)&&!st.g&&!st.joyOn&&tq-st.curAt>2500&&tq-st.act>2500&&!st.hw){st.cur={x:cu[0],y:cu[1]};updateCur()}
         if(r.status===204)same=true;else{const b=await r.blob();if(!st.alive)break;const u=URL.createObjectURL(b);img.src=u;if(st.url)URL.revokeObjectURL(st.url);st.url=u;st.hash=r.headers.get('X-Hash')||'';st.frames.push(Date.now());if(st.frames.length>60)st.frames.shift();requestAnimationFrame(updateCur)}
         status('מחובר',1);
       }catch(e){status(e.message,0);await sleep(2000)}
